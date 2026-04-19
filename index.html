@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>blockstar.fun - Bricks Access Pass</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Ethers.js for Ethereum -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <!-- x402 Payment Protocol -->
+    <script src="https://unpkg.com/x402@latest/dist/x402.min.js"></script>
+    <!-- Config -->
+    <script src="config.js"></script>
+</head>
+<body>
+    <!-- Landing Page (shown to non-holders) -->
+    <div id="landing-page" class="page">
+        <div class="bg-gradient"></div>
+        
+        <nav class="navbar">
+            <div class="nav-brand">
+                <span class="logo">■</span>
+                <div class="brand-text">
+                    <span class="brand-name">blockstar</span>
+                    <span class="brand-dot">.fun</span>
+                </div>
+            </div>
+            <button id="connect-wallet" class="btn btn-outline">Connect Wallet</button>
+        </nav>
+
+        <main class="landing-main">
+            <div class="nft-showcase">
+                <div class="nft-image">
+                    <div class="brick-visual">
+                        <div class="brick">🧱</div>
+                        <div class="nft-glow"></div>
+                    </div>
+                </div>
+                
+                <div class="nft-details">
+                    <div class="badge exclusive">■ EXCLUSIVE ACCESS</div>
+                    <h1>Bricks Access Pass</h1>
+                    <p class="subtitle">1,000 unique passes. Unlock the Agent Marketplace and start extracting rewards.</p>
+                    
+                    <div class="nft-stats">
+                        <div class="stat">
+                            <span class="stat-number">1,000</span>
+                            <span class="stat-label">Total Supply</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">$100</span>
+                            <span class="stat-label">USDC Each</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" id="remaining">--</span>
+                            <span class="stat-label">Remaining</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mint-section">
+                        <button id="mint-btn" class="btn btn-primary btn-lg" disabled>
+                            Connect Wallet to Mint
+                        </button>
+                        <p class="mint-note">Payments processed via x402. Funds auto-sent to treasury.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="features-preview">
+                <h3>Holder Benefits</h3>
+                <div class="benefit-grid">
+                    <div class="benefit">
+                        <span class="benefit-icon">🤖</span>
+                        <span>Access Agent Marketplace</span>
+                    </div>
+                    <div class="benefit">
+                        <span class="benefit-icon">💰</span>
+                        <span>Daily Extract Rewards</span>
+                    </div>
+                    <div class="benefit">
+                        <span class="benefit-icon">🎁</span>
+                        <span>Random USDC Drops</span>
+                    </div>
+                    <div class="benefit">
+                        <span class="benefit-icon">⭐</span>
+                        <span>Lifetime Membership</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Dashboard (shown to NFT holders) -->
+    <div id="dashboard-page" class="page hidden">
+        <div class="bg-gradient"></div>
+        
+        <nav class="navbar dashboard-nav">
+            <div class="nav-brand">
+                <span class="logo">■</span>
+                <div class="brand-text">
+                    <span class="brand-name">blockstar</span>
+                    <span class="brand-dot">.fun</span>
+                </div>
+            </div>
+            <div class="nav-user">
+                <div class="user-balance">
+                    <span class="balance-label">Your Balance</span>
+                    <span class="balance-amount" id="user-balance">$0.00 USDC</span>
+                </div>
+                <button id="withdraw-btn" class="btn btn-secondary btn-sm">Withdraw</button>
+                <button id="disconnect-wallet" class="btn btn-ghost btn-sm">Disconnect</button>
+            </div>
+        </nav>
+
+        <main class="dashboard-main">
+            <div class="dashboard-grid">
+                <!-- Agent Marketplace -->
+                <section class="marketplace-section">
+                    <div class="section-header">
+                        <h2>🤖 Agent Marketplace</h2>
+                        <p>Choose 1 agent per day to extract</p>
+                    </div>
+                    
+                    <div class="agent-grid" id="agent-grid">
+                        <!-- Agents populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Sidebar -->
+                <aside class="dashboard-sidebar">
+                    <!-- Extract Panel -->
+                    <div class="panel extract-panel">
+                        <h3>⚡ Daily Extract</h3>
+                        <div class="extract-status" id="extract-status">
+                            <div class="extract-countdown">
+                                <span class="countdown-label">Next extract available in:</span>
+                                <span class="countdown-time" id="countdown">--:--:--</span>
+                            </div>
+                        </div>
+                        <button id="extract-btn" class="btn btn-accent btn-full" disabled>
+                            Select an Agent First
+                        </button>
+                    </div>
+
+                    <!-- Activity History -->
+                    <div class="panel history-panel">
+                        <h3>📜 Recent Extracts</h3>
+                        <div class="history-list" id="history-list">
+                            <div class="empty-state">No extracts yet today</div>
+                        </div>
+                    </div>
+
+                    <!-- NFT Info -->
+                    <div class="panel nft-panel">
+                        <h3>🧱 Your Pass</h3>
+                        <div class="nft-mini">
+                            <div class="nft-mini-image">🧱</div>
+                            <div class="nft-mini-info">
+                                <span class="nft-mini-name">Bricks Pass</span>
+                                <span class="nft-mini-id" id="nft-id">#--</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Extract Animation Overlay -->
+    <div id="extract-overlay" class="extract-overlay hidden">
+        <div class="extract-animation">
+            <div class="extract-particles"></div>
+            <div class="extract-result">
+                <span class="extract-label">Extracted!</span>
+                <span class="extract-amount" id="extract-amount">+$0.00</span>
+                <span class="extract-currency">USDC</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
